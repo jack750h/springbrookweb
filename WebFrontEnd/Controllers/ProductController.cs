@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Service;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -7,14 +8,16 @@ using System.Web.Http;
 
 namespace WebFrontEnd.Controllers
 {
-    [RoutePrefix("api/products")]
+    [RoutePrefix("api")]
     public class ProductController : ApiController
     {
-        [Route("")]
+        private readonly SetupService service = new SetupService();
+
+        [Route("productlist")]
         [HttpGet]
-        public IHttpActionResult Get()
+        public IHttpActionResult GetProductList()
         {
-            return Ok();
+            return Ok(service.GetProductsForAPI());
         }
     }
 }

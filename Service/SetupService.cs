@@ -42,6 +42,11 @@ namespace Service
         #endregion
 
         #region Product
+        public List<ProductAPI> GetProductsForAPI()
+        {
+            return repo.GetProductsForAPI();
+        }
+
         public List<Product> GetProducts()
         {
             return repo.GetProducts();

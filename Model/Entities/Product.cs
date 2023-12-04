@@ -7,6 +7,15 @@ using System.Threading.Tasks;
 
 namespace Model
 {
+    public class ProductAPI
+    {
+        public int ProductID { get; set; }
+
+        public string ProductName { get; set; }
+
+        public int QuantityInInventory { get; set; }
+    }
+
     public class Product
     {
         [Display(Name = "Product ID")]

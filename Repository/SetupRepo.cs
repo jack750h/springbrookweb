@@ -90,6 +90,27 @@ namespace Repository
         #endregion
 
         #region Product
+        public List<ProductAPI> GetProductsForAPI()
+        {
+            List<ProductAPI> info = new List<ProductAPI>();
+
+            DataTable dt = db.GetData("spGetProductsForAPI");
+
+            foreach (DataRow row in dt.Rows)
+            {
+                info.Add(
+                        new ProductAPI
+                        {
+                            ProductID = Convert.ToInt32(row["ProductID"]),
+                            ProductName = row["ProductName"].ToString(),
+                            QuantityInInventory = Convert.ToInt32(row["QuantityInInventory"])
+                        }
+                    );
+            }
+
+            return info;
+        }
+
         public List<Product> GetProducts()
         {
             List<Product> info = new List<Product>();
