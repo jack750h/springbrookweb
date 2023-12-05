@@ -17,6 +17,13 @@ namespace WebFrontEnd.Controllers
         [HttpGet]
         public IHttpActionResult GetProductList()
         {
+            return Ok(service.GetProducts());
+        }
+
+        [Route("productlistwithquantity")]
+        [HttpGet]
+        public IHttpActionResult GetProductListWithQuantity()
+        {
             return Ok(service.GetProductsForAPI());
         }
     }
