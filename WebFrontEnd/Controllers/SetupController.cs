@@ -251,6 +251,7 @@ namespace WebFrontEnd.Controllers
 
             ViewBag.Barcode = "BAR-"+prodID.ToString();
             ViewBag.BarcodeText = prodID + " - " + prodName;
+            ViewBag.SKU = service.GetSKU(prodID);
 
             return View();
         }

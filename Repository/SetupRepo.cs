@@ -137,6 +137,20 @@ namespace Repository
             return PopulateProductObj(dt.Rows[0]);
         }
 
+        public string GetSKU(int prodID)
+        {
+            string strSKU = "";
+            DataTable dt = db.GetData("SELECT SKU FROM Products WHERE ProdID = " + @prodID.ToString(), null, CommandType.Text);
+
+            foreach (DataRow row in dt.Rows)
+            {
+                strSKU =row["SKU"].ToString();
+
+            }
+            return strSKU;
+
+        }
+
         public bool EditProduct(Product info, int userID, string username)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
@@ -152,7 +166,8 @@ namespace Repository
                 new ParmStruct("@PricePerLbs", SqlDbType.Money, 0, info.PricePerLbs, ParameterDirection.Input),
                 new ParmStruct("@UserID", SqlDbType.Int, 0, userID, ParameterDirection.Input),
                 new ParmStruct("@Username", SqlDbType.VarChar, 50, username, ParameterDirection.Input),
-                new ParmStruct("@BBD", SqlDbType.Int, 0, info.BestBeforeDateDays, ParameterDirection.Input)
+                new ParmStruct("@BBD", SqlDbType.Int, 0, info.BestBeforeDateDays, ParameterDirection.Input),
+                new ParmStruct("@SKU", SqlDbType.VarChar, 20, info.SKU, ParameterDirection.Input)
             };
 
             return db.SendData("spEditProduct", parms) > 0;
@@ -206,9 +221,11 @@ namespace Repository
                 PricePerKg = Convert.ToDecimal(row["PricePerKg"]),
                 PricePerLbs = Convert.ToDecimal(row["PricePerLbs"]),
                 Enabled = Convert.ToBoolean(row["Enabled"]),
-                BestBeforeDateDays = Convert.ToInt32(row["BestBeforeDateDays"])
+                BestBeforeDateDays = Convert.ToInt32(row["BestBeforeDateDays"]),
+                SKU = row["SKU"].ToString(),
             };
         }
+
         #endregion
     }
 }

@@ -50,5 +50,8 @@ namespace Model
 
         [Display(Name = "Best Before Date (Days)")]
         public int BestBeforeDateDays { get; set; }
+
+        [Display(Name = "SKU?")]
+        public string SKU { get; set; }
     }
 }

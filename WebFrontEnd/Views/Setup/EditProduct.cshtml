@@ -100,6 +100,13 @@
             </div>
         </div>
         <br />
+        <div class="form-group">
+            @Html.LabelFor(model => model.SKU, htmlAttributes: new { @class = "control-label col" })
+            <div class="col">
+                @Html.EditorFor(model => model.SKU, new { htmlAttributes = new { @class = "form-control border-dark", placeholder = "SKU" } })
+            </div>
+        </div>
+        <br />
         <div class="text-danger">
             @ViewBag.Msg
         </div>

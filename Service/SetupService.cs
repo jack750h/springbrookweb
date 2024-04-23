@@ -57,6 +57,11 @@ namespace Service
             return repo.GetProduct(prodID);
         }
 
+        public string GetSKU(int prodID)
+        {
+            return repo.GetSKU(prodID);
+        }
+
         public bool EditProduct(Product info, int userID, string username)
         {
             return repo.EditProduct(info, userID, username);
