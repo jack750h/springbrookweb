@@ -148,6 +148,8 @@ namespace WebFrontEnd.Controllers
                 info.FrenchName = "";
             if (string.IsNullOrEmpty(info.Code) || string.IsNullOrWhiteSpace(info.Code))
                 info.Code = "";
+            if (string.IsNullOrEmpty(info.SKU) || string.IsNullOrWhiteSpace(info.SKU))
+                info.SKU = "";
             if (info.UnitPrice < 0m)
             {
                 ViewBag.Msg = "Unit Price cannot be less than zero!";
