@@ -145,6 +145,7 @@
     <Reference Include="System.EnterpriseServices" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Content\Barcode.css" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -161,9 +162,10 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
-    <Content Include="Content\Images\advatek systems.jpg" />
-    <Content Include="Content\Images\advatek systems.png" />
-    <Content Include="Content\Images\advatek systemsw.png" />
+    <Content Include="Content\Images\advatek dark.png" />
+    <Content Include="Content\Images\advatek light.png" />
+    <Content Include="Content\Images\favicon.ico" />
+    <Content Include="Content\Images\springbrook logo.png" />
     <Content Include="Content\Images\springbrookProduction.png" />
     <Content Include="Content\Images\springbrookSetup.png" />
     <Content Include="Content\Site.css" />
@@ -188,14 +190,17 @@
   <ItemGroup>
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\SettingsController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LoginController.cs" />
-    <Compile Include="Controllers\ProductController.cs" />
     <Compile Include="Controllers\ProductionController.cs" />
     <Compile Include="Controllers\SetupController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\CustomerWithOrdersVM.cs" />
+    <Compile Include="Models\ProductFilterViewModel.cs" />
+    <Compile Include="Models\CustomerFilterViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -245,6 +250,10 @@
     <Content Include="Views\Setup\GetProductBarcode.cshtml" />
     <Content Include="Views\Production\Inventory.cshtml" />
     <Content Include="Views\Home\Error.cshtml" />
+    <Content Include="Views\Shared\_ValidationScriptsPartial.cshtml" />
+    <Content Include="Views\Shared\_StatusMessage.cshtml" />
+    <Content Include="Views\Settings\EditTheme.cshtml" />
+    <Content Include="Views\Setup\ViewCustomer.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -254,7 +263,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Models\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Model\Model.csproj">

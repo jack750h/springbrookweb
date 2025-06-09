@@ -3,23 +3,30 @@
 @{
     ViewBag.Title = "Manage Accounts";
 }
+
+@Html.Partial("_StatusMessage")
+
 <div class="card border-dark">
-    <div class="card-body text-center">
-        @Html.ActionLink("Back", "Index", "Setup", null, new { @class = "btn btn-secondary", @style = "display:block;" })
-        <br />
-        <h2>Manage Accounts</h2>
-        <br />
-        <p>
-            <a href="@Url.Action("CreateAccount", "Login")" class="btn btn-dark border-dark">
-                <i class="fa-solid fa-plus"></i>
-                <span>
-                    Create New Account
-                </span>
+    <div class="card-body">
+        <div>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-secondary" style="display:inline-flex; align-items:center;">
+                <i class="fas fa-arrow-left me-2"></i> Go Back
             </a>
-        </p>
-        <div class="card border-dark">
-            <div class="card-body text-center">
-                <table class="table table-light table-striped">
+        </div>
+
+        <h1 class="text-center my-2">Manage Accounts</h1>
+
+        <div class="d-flex justify-content-start gap-2 my-4">
+            <div class="position-relative">
+                <a href="@Url.Action("CreateAccount", "Login")" class="btn btn-sitecolor" style="display:inline-flex; align-items:center;">
+                    <i class="fas fa-plus me-2"></i> <b>New</b>
+                </a>
+            </div>
+        </div>
+
+        <div class="card border-dark table-responsive">
+            <table class="table table-striped text-center">
+                <thead class="bg-black text-white">
                     <tr>
                         <th>
                             @Html.DisplayNameFor(model => model.UserID)
@@ -35,29 +42,59 @@
                         </th>
                         <th></th>
                     </tr>
+                </thead>
 
-                    @foreach (var item in Model)
+                @if (TempData["Error"] == null)
+                {
+                    if (Model.Any())
                     {
-                        <tr>
-                            <td>
-                                @Html.DisplayFor(modelItem => item.UserID)
-                            </td>
-                            <td>
-                                @Html.DisplayFor(modelItem => item.Username)
-                            </td>
-                            <td>
-                                @Html.DisplayFor(modelItem => item.FullName)
-                            </td>
-                            <td>
-                                @Html.DisplayFor(modelItem => item.AccessName)
-                            </td>
-                            <td>
-                                @Html.ActionLink("Edit", "EditAccount", new { userId = item.UserID }, new { @class = "btn btn-warning" })
-                            </td>
-                        </tr>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.UserID)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Username)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.FullName)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.AccessName)
+                                    </td>
+                                    <td style="position: sticky; right: 0;">
+                                        <div class="d-flex flex-row gap-1">
+                                            <a href="@Url.Action("EditAccount", new { userId = item.UserID })"
+                                               class="btn btn-sm btn-warning"
+                                               title="Edit"
+                                               data-toggle="tooltip">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
                     }
-                </table>
-            </div>
+                }
+            </table>
+
+            @if (TempData["Error"] == null && (Model == null || !Model.Any()))
+            {
+                <div class="alert alert-primary" style="margin-top: 20px;">
+                    <p style="margin: 0 auto; text-align: center;">
+                        No accounts found in the database.
+                    </p>
+                </div>
+            }
         </div>
+
     </div>
 </div>
+<script>
+    $(function () {
+        $('[data-toggle="tooltip"]').tooltip()
+    });
+</script>

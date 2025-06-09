@@ -1,7 +1,10 @@
 ﻿using Model;
+using Model.Entities;
 using Repository;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Linq;
 using System.Text;
@@ -30,15 +33,27 @@ namespace Service
             return repo.GetCustomer(custID);
         }
 
-        public bool EditCustomer(Customer info)
+        public Customer EditCustomer(Customer info)
         {
-            return repo.EditCustomer(info);
+            if(ValidateCustomer(info))
+                return repo.EditCustomer(info);
+
+            return info;
         }
 
-        public bool AddCustomer(Customer info)
+        public Customer AddCustomer(Customer info)
         {
-            return repo.AddCustomer(info);
+            if(ValidateCustomer(info))
+                return repo.AddCustomer(info);
+
+            return info;
         }
+
+        public List<Order> GetOrdersByCustomer(int customerID)
+        {
+            return repo.GetOrdersByCustomer(customerID);
+        }
+
         #endregion
 
         #region Product
@@ -62,14 +77,20 @@ namespace Service
             return repo.GetSKU(prodID);
         }
 
-        public bool EditProduct(Product info, int userID, string username)
+        public Product EditProduct(Product info, int userID, string username)
         {
-            return repo.EditProduct(info, userID, username);
+            if(ValidateProduct(info))
+                return repo.EditProduct(info, userID, username);
+
+            return info;
         }
 
-        public bool AddProduct(Product info)
+        public Product AddProduct(Product info)
         {
-            return repo.AddProduct(info);
+            if (ValidateProduct(info))
+                return repo.AddProduct(info);
+
+            return info;
         }
 
         public bool EnableDisableProduct(int prodID, bool value)
@@ -80,6 +101,40 @@ namespace Service
         public void LoadProductsToSclaes()
         {
             repo.LoadProductsToSclaes();
+        }
+        #endregion
+
+        #region Validations
+        public bool ValidateCustomer(Customer customer)
+        {
+            // Validate Entity
+            List<ValidationResult> results = new List<ValidationResult>();
+            Validator.TryValidateObject(customer, new ValidationContext(customer), results, true);
+
+            foreach (ValidationResult e in results)
+            {
+                if (string.IsNullOrEmpty(customer.CustEmail) && 
+                    e.MemberNames.Contains(nameof(Customer.CustEmail)))
+                    continue;
+
+                customer.AddError(new ValidationError(e.ErrorMessage, ErrorType.Model));
+            }
+
+            return customer.Errors.Count == 0;
+        }
+
+        public bool ValidateProduct(Product product)
+        {
+            // Validate Entity
+            List<ValidationResult> results = new List<ValidationResult>();
+            Validator.TryValidateObject(product, new ValidationContext(product), results, true);
+
+            foreach (ValidationResult e in results)
+            {
+                product.AddError(new ValidationError(e.ErrorMessage, ErrorType.Model));
+            }
+
+            return product.Errors.Count == 0;
         }
         #endregion
     }

@@ -1,5 +1,6 @@
 ﻿using DAL;
 using Model;
+using Model.Entities;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -43,10 +44,15 @@ namespace Repository
 
             DataTable dt = db.GetData("spGetCustomer", parms);
 
-            return PopulateCustomerObj(dt.Rows[0]);
+            if (dt.Rows.Count > 0)
+            {
+                return PopulateCustomerObj(dt.Rows[0]);
+            }
+
+            return null;
         }
 
-        public bool EditCustomer(Customer info)
+        public Customer EditCustomer(Customer info)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
             {
@@ -58,10 +64,21 @@ namespace Repository
                 new ParmStruct("@CustNote", SqlDbType.VarChar, 255, info.CustNote, ParameterDirection.Input)
             };
 
-            return db.SendData("spEditCustomer", parms) > 0;
+            int affected = db.SendData("spEditCustomer", parms);
+
+            if (affected < 0)
+            {
+                info.AddError(new ValidationError(
+                    "There was a problem updating the customer, " +
+                    "please screenshot this entire page and submit a ticket at: " +
+                    "https://advateksupport.azurewebsites.net/Home.",
+                    ErrorType.System));
+            }
+
+            return info;
         }
 
-        public bool AddCustomer(Customer info)
+        public Customer AddCustomer(Customer info)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
             {
@@ -72,7 +89,41 @@ namespace Repository
                 new ParmStruct("@CustNote", SqlDbType.VarChar, 255, info.CustNote, ParameterDirection.Input)
             };
 
-            return db.SendData("spAddCustomer", parms) > 0;
+            int affected = db.SendData("spAddCustomer", parms);
+
+            if (affected < 0)
+            {
+                info.AddError(new ValidationError(
+                    "There was a problem creating the customer, " +
+                    "please screenshot this entire page and submit a ticket at: " +
+                    "https://advateksupport.azurewebsites.net/Home.",
+                    ErrorType.System));
+            }
+
+            return info;
+        }
+
+        public List<Order> GetOrdersByCustomer(int customerID)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@CustomerID", SqlDbType.Int, 0, customerID, ParameterDirection.Input)
+            };
+
+            DataTable dt = db.GetData("spGetOrdersByCustomer", parms);
+
+            return dt.AsEnumerable().Select(row => PopulateOrder(row)).ToList();
+        }
+
+        private static Order PopulateOrder(DataRow row)
+        {
+            return new Order()
+            {
+                OrderNo = row["OrderNo"].ToString(),
+                CustomerID = Convert.ToInt32(row["CustomerID"]),
+                ProductCount = Convert.ToInt32(row["ProductCount"]),
+                LastUpdated = Convert.ToDateTime(row["LastUpdated"])
+            };
         }
 
         private static Customer PopulateCustomerObj(DataRow row)
@@ -87,6 +138,7 @@ namespace Repository
                 CustNote = row["CustNote"].ToString()
             };
         }
+
         #endregion
 
         #region Product
@@ -117,7 +169,7 @@ namespace Repository
 
             DataTable dt = db.GetData("spGetProducts");
 
-            foreach(DataRow row in dt.Rows)
+            foreach (DataRow row in dt.Rows)
             {
                 info.Add(PopulateProductObj(row));
             }
@@ -144,14 +196,14 @@ namespace Repository
 
             foreach (DataRow row in dt.Rows)
             {
-                strSKU =row["SKU"].ToString();
+                strSKU = row["SKU"].ToString();
 
             }
             return strSKU;
 
         }
 
-        public bool EditProduct(Product info, int userID, string username)
+        public Product EditProduct(Product info, int userID, string username)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
             {
@@ -170,10 +222,21 @@ namespace Repository
                 new ParmStruct("@SKU", SqlDbType.VarChar, 20, info.SKU, ParameterDirection.Input)
             };
 
-            return db.SendData("spEditProduct", parms) > 0;
+            int affected = db.SendData("spEditProduct", parms);
+
+            if (affected < 0)
+            {
+                info.AddError(new ValidationError(
+                    "There was a problem updating the product, " +
+                    "please screenshot this entire page and submit a ticket at: " +
+                    "https://advateksupport.azurewebsites.net/Home.",
+                    ErrorType.System));
+            }
+
+            return info;
         }
 
-        public bool AddProduct(Product info)
+        public Product AddProduct(Product info)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
             {
@@ -188,7 +251,18 @@ namespace Repository
                 new ParmStruct("@BBD", SqlDbType.Int, 0, info.BestBeforeDateDays, ParameterDirection.Input)
             };
 
-            return db.SendData("spAddProduct", parms) > 0;
+            int affected = db.SendData("spAddProduct", parms);
+
+            if (affected < 0)
+            {
+                info.AddError(new ValidationError(
+                    "There was a problem creating the product, " +
+                    "please screenshot this entire page and submit a ticket at: " +
+                    "https://advateksupport.azurewebsites.net/Home.",
+                    ErrorType.System));
+            }
+
+            return info;
         }
 
         public bool EnableDisableProduct(int prodID, bool value)
@@ -216,8 +290,8 @@ namespace Repository
                 FrenchName = row["FrenchName"].ToString(),
                 Code = row["Code"].ToString(),
                 SoldIndividually = Convert.ToBoolean(row["SoldIndividually"]),
-                UnitPrice = Convert.ToDecimal(row["UnitPrice"]),
-                HST = Convert.ToDecimal(row["HST"]),
+                UnitPrice = Math.Round(Convert.ToDecimal(row["UnitPrice"]), 2, MidpointRounding.AwayFromZero),
+                HST = Math.Round(Convert.ToDecimal(row["HST"]), 2, MidpointRounding.AwayFromZero),
                 PricePerKg = Convert.ToDecimal(row["PricePerKg"]),
                 PricePerLbs = Convert.ToDecimal(row["PricePerLbs"]),
                 Enabled = Convert.ToBoolean(row["Enabled"]),
@@ -225,6 +299,7 @@ namespace Repository
                 SKU = row["SKU"].ToString(),
             };
         }
+
 
         #endregion
     }

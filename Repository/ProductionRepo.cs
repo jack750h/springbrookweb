@@ -109,7 +109,7 @@ namespace Repository
         {
             List<Inventory> info = new List<Inventory>();
 
-            DataTable dt = db.GetData("spGetInventorySummary");
+            DataTable dt = db.GetData("spGetAllInventoryCounts");
 
             foreach(DataRow row in dt.Rows)
             {
@@ -150,6 +150,17 @@ namespace Repository
             }
 
             return info;
+        }
+
+        public bool MarkInventoryAsDeleted(int prodID, int amtToDelete)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>
+            {
+                new ParmStruct("@ProdID", SqlDbType.Int, int.MaxValue, prodID, ParameterDirection.Input),
+                new ParmStruct("@AmtToDelete", SqlDbType.Int, int.MaxValue, amtToDelete, ParameterDirection.Input)
+            };
+
+            return db.SendData("spMarkInventoryAsDeleted", parms) > 0;
         }
 
         private static Inventory PopulateInventoryDetailsObj(DataRow row)

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading;
 using System.Web;
 using System.Web.Mvc;
 
@@ -86,31 +87,38 @@ namespace WebFrontEnd.Controllers
             return View("Index");
         }
 
-        public ActionResult Inventory()
+        public ActionResult Inventory(string searchString = null)
         {
             if (Session["Username"] == null)
                 return RedirectToAction("NoPermission", "Login");
 
-            ViewBag.ReportViewer = GenerateInventoryReport(service.GetInventoryDetails());
+            List<Inventory> inventory = service.GetInventorySummary();
 
-            return View(service.GetInventorySummary());
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                //ViewBag.ReportViewer = GenerateInventoryReport(service.GetInventoryDetails());
+                inventory = inventory.Where(prod => prod.EnglishName.ToLower().Contains(searchString.ToLower())).ToList();
+            }
+
+            return View(inventory);
         }
 
         [HttpPost]
-        public ActionResult Inventory(string searchString)
+        public ActionResult AddRemoveProduct(int prodID = 0, int amt = 0, string addOrRemove = null, string searchString = null)
         {
             if (Session["Username"] == null)
                 return RedirectToAction("NoPermission", "Login");
 
-            if (string.IsNullOrEmpty(searchString) || string.IsNullOrWhiteSpace(searchString))
+            if (addOrRemove == "add")
             {
-                ViewBag.ReportViewer = GenerateInventoryReport(service.GetInventoryDetails());
-                return View(service.GetInventorySummary());
+
+            }
+            else // == remove
+            {
+                service.MarkInventoryAsDeleted(prodID, amt);
             }
 
-            ViewBag.ReportViewer = GenerateInventoryReport(service.GetInventoryDetailsBySearchString(searchString));
-
-            return View(service.GetInventorySummary());
+            return Redirect(Url.RouteUrl(new { action = "Inventory", searchString}) + "#row-" + prodID);
         }
 
         private ReportViewer GenerateProductionReport(List<Production> info)
